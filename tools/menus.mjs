@@ -1,0 +1,32 @@
+// Screenshots of every menu screen: node tools/menus.mjs <outdir>
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const [outDir = '.', url = 'http://localhost:3000/'] = process.argv.slice(2);
+const W = +(process.env.W || 1280), H = +(process.env.H || 720);
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+const logs = [];
+page.on('console', (m) => { if (!m.text().includes('GPU stall') && !m.text().includes('[vite]')) logs.push(`[${m.type()}] ${m.text()}`); });
+page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}\n${e.stack}`));
+await page.addInitScript(() => {
+  localStorage.setItem('headtoss.save.v1', JSON.stringify({ v: 1, name: 'Tester', coins: 1340, heads: ['foam', 'gel'], items: ['tomato', 'baseball', 'duck', 'brick', 'egg', 'pie'], head: 'gel', loadout: ['tomato', 'baseball', 'brick', 'pie'], settings: { quality: 'low' } }));
+});
+await page.goto(url);
+await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+const shot = async (n) => { await page.waitForTimeout(350); await page.screenshot({ path: `${outDir}/m_${n}.png` }); };
+await page.click('[data-a="locker"]'); await shot('locker_heads');
+await page.click('[data-tab="items"]'); await shot('locker_items');
+await page.click('[data-a="back"]');
+await page.click('[data-a="settings"]'); await shot('settings');
+await page.click('[data-a="back"]');
+await page.click('[data-a="bots"]'); await shot('bots');
+await page.click('[data-a="back"]');
+await page.click('[data-a="online"]');
+await page.waitForSelector('.net-status .dot.ok', { timeout: 15000 }).catch(() => {});
+await shot('online');
+await page.click('[data-a="create"]');
+await page.waitForSelector('.room-code', { timeout: 10000 }).catch(() => {});
+await shot('lobby');
+console.log(logs.slice(-20).join('\n'));
+await browser.close();
