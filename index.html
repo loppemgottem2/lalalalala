@@ -12,6 +12,9 @@
     />
     <style>
       html, body { margin: 0; height: 100%; background: #0d0e10; color: #eef1f5; }
+      .load-bar > .indet { width: 30% !important; animation: indet 1.3s ease-in-out infinite; }
+      @keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+      @media (prefers-reduced-motion: reduce) { .load-bar > .indet { animation: none; } }
     </style>
   </head>
   <body>
@@ -21,7 +24,7 @@
       <!-- shown while the game bundle downloads; the menus replace it on boot -->
       <div class="loading">
         <div class="logo big">HEAD<span>TOSS</span></div>
-        <div class="load-bar"><div style="width: 3%"></div></div>
+        <div class="load-bar"><div class="indet"></div></div>
         <div class="load-text">Downloading game…</div>
       </div>
     </div>
